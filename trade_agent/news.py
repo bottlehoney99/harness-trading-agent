@@ -214,11 +214,11 @@ def score_news(symbol: str, items: list[NewsItem]) -> NewsReport:
     confidence = min(0.35 + 0.1 * len(items), 0.85)
     if not items:
         confidence = 0.0
-    rationale = "no external evidence"
+    rationale = "외부 뉴스와 공시 근거가 없습니다"
     if score > 0.15:
-        rationale = "positive keywords dominate"
+        rationale = "긍정 키워드가 부정 키워드보다 많습니다"
     elif score < -0.15:
-        rationale = "negative keywords dominate"
+        rationale = "부정 키워드가 긍정 키워드보다 많습니다"
     return NewsReport(
         symbol=symbol,
         score=score,
@@ -241,4 +241,3 @@ def parse_news_datetime(value: str) -> dt.datetime | None:
         return parsedate_to_datetime(value)
     except (TypeError, ValueError):
         return None
-

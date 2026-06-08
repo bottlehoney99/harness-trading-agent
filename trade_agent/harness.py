@@ -59,8 +59,8 @@ class MarketDataAnalysisAgent:
                     volume_ratio=volume_ratio,
                     score=score,
                     rationale=(
-                        f"5d_return={momentum_5d:.2%}; "
-                        f"volume_ratio={volume_ratio:.2f}; volatility={volatility_5d:.2%}"
+                        f"5일 수익률={momentum_5d:.2%}; "
+                        f"거래량 배율={volume_ratio:.2f}; 변동성={volatility_5d:.2%}"
                     ),
                 )
             )
@@ -77,7 +77,7 @@ class StrategySynthesisAgent:
         for market in market_reports:
             news = news_reports.get(
                 market.symbol,
-                NewsReport(market.symbol, 0.0, 0.0, [], "no news evidence"),
+                NewsReport(market.symbol, 0.0, 0.0, [], "뉴스 근거 없음"),
             )
             combined = combined_score(market, news)
             decision = decision_from_score(combined, market.last_price)
@@ -86,7 +86,7 @@ class StrategySynthesisAgent:
                     symbol=market.symbol,
                     decision=decision,
                     combined_score=combined,
-                    rationale=f"{market.rationale}; news={news.rationale}",
+                    rationale=f"{market.rationale}; 뉴스={news.rationale}",
                     evidence_urls=[item.url for item in news.evidence[:3] if item.url],
                 )
             )
@@ -106,7 +106,7 @@ class LocalLlmStrategySynthesisAgent(StrategySynthesisAgent):
         for market in market_reports:
             news = news_reports.get(
                 market.symbol,
-                NewsReport(market.symbol, 0.0, 0.0, [], "no news evidence"),
+                NewsReport(market.symbol, 0.0, 0.0, [], "뉴스 근거 없음"),
             )
             score = combined_score(market, news)
             prompt = build_strategy_prompt(market, news, score)
@@ -114,7 +114,7 @@ class LocalLlmStrategySynthesisAgent(StrategySynthesisAgent):
                 decision = self.llm_client.decide(prompt)
             except Exception as exc:
                 decision = decision_from_score(score, market.last_price)
-                reason = f"local LLM failed; fallback used: {exc}"
+                reason = f"로컬 LLM 호출 실패로 규칙 기반 판단을 사용했습니다: {exc}"
                 decision = Decision(decision.action, decision.quantity, decision.confidence, reason)
             reports.append(
                 StrategyReport(
@@ -179,7 +179,7 @@ class TradeExecutionAgent:
                     report.decision.reason,
                 ),
                 approved=False,
-                risk_reason="manual approval required",
+                risk_reason="수동 승인이 필요합니다",
                 fill=None,
             )
 
@@ -211,15 +211,15 @@ class FeedbackAgent:
         filled = [item for item in executions if item.fill]
         blocked = [item for item in executions if not item.fill and item.decision.action != "HOLD"]
         lessons = [
-            f"fills={len(filled)}, blocked={len(blocked)}",
-            f"cash={snapshot.cash:,.0f}, equity={snapshot.equity:,.0f}",
+            f"체결={len(filled)}건, 보류 또는 차단={len(blocked)}건",
+            f"현금={snapshot.cash:,.0f}원, 평가금액={snapshot.equity:,.0f}원",
         ]
         bias = "neutral"
         if blocked:
             bias = "more_conservative"
-            lessons.append("blocked orders require stricter sizing or manual review")
+            lessons.append("차단된 주문은 주문 수량을 줄이거나 수동 검토가 필요합니다")
         return FeedbackReport(
-            message="harness cycle complete",
+            message="에이전트 실행 주기가 완료되었습니다",
             lessons=lessons,
             next_cycle_bias=bias,  # type: ignore[arg-type]
         )
@@ -295,11 +295,11 @@ def combined_score(market: MarketReport, news: NewsReport) -> float:
 def decision_from_score(score: float, price: float) -> Decision:
     if score >= 0.20:
         confidence = min(0.55 + score / 2, 0.9)
-        return Decision("BUY", max(int(100_000 // price), 1), confidence, "positive combined score")
+        return Decision("BUY", max(int(100_000 // price), 1), confidence, "종합 분석 점수가 긍정적입니다")
     if score <= -0.20:
         confidence = min(0.55 + abs(score) / 2, 0.9)
-        return Decision("SELL", 999_999, confidence, "negative combined score")
-    return Decision("HOLD", 0, 0.65, "no clear edge")
+        return Decision("SELL", 999_999, confidence, "종합 분석 점수가 부정적입니다")
+    return Decision("HOLD", 0, 0.65, "명확한 매매 우위가 없습니다")
 
 
 def build_strategy_prompt(market: MarketReport, news: NewsReport, score: float) -> str:
@@ -309,17 +309,17 @@ def build_strategy_prompt(market: MarketReport, news: NewsReport, score: float) 
     )
     return f"""{SYSTEM_PROMPT}
 
-You are deciding a domestic Korean stock paper-trading action.
-Use the deterministic score as a guardrail. Prefer HOLD unless evidence is clear.
+국내주식 모의투자 행동을 결정하세요.
+규칙 기반 점수를 안전 기준으로 사용하고, 근거가 명확하지 않으면 HOLD를 선택하세요.
 
-Symbol: {market.symbol}
-Last price: {market.last_price:.0f}
-Market report: {market.rationale}
-Market score: {market.score:.3f}
-News score: {news.score:.3f}
-News confidence: {news.confidence:.3f}
-Combined score: {score:.3f}
-Evidence:
+종목코드: {market.symbol}
+최근 가격: {market.last_price:.0f}
+시장 분석: {market.rationale}
+시장 점수: {market.score:.3f}
+뉴스 점수: {news.score:.3f}
+뉴스 신뢰도: {news.confidence:.3f}
+종합 점수: {score:.3f}
+근거:
 {headlines}
 """
 
@@ -337,4 +337,3 @@ def _volatility(values: list[float]) -> float:
     average = sum(returns) / len(returns)
     variance = sum((value - average) ** 2 for value in returns) / len(returns)
     return variance**0.5
-

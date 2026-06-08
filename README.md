@@ -1,10 +1,10 @@
-# Domestic Stock Local LLM Trading Agent
+# 국내주식 로컬 LLM 트레이딩 에이전트
 
 Local LLM과 여러 분석 에이전트를 활용해 국내주식을 분석하고, 리스크 가드와 수동 승인을 거친 뒤 모의투자 또는 한국투자증권 API 주문으로 연결하는 실험용 AI 트레이딩 에이전트입니다.
 
 기본 실행은 **paper trading / dry-run / manual approval**입니다. `--approve-paper-orders`를 붙이지 않으면 모의 계좌에서도 체결하지 않습니다.
 
-## Current Requirements
+## 현재 요구사항
 
 - 시장: 국내주식
 - 후보군: 코스피200, 코스닥150
@@ -16,7 +16,7 @@ Local LLM과 여러 분석 에이전트를 활용해 국내주식을 분석하�
 - LLM: 로컬 LLM, 기본 Ollama API 호환
 - 브리핑: 일일, 주간, 월별 트레이드 결과와 다음 계획 보고
 
-## Structure
+## 프로젝트 구조
 
 - `trade_agent/harness.py`: 뉴스, 주가분석, 전략종합, 실행, 피드백 에이전트 오케스트레이션
 - `trade_agent/kis.py`: 한국투자증권 국내주식 REST API 클라이언트
@@ -30,7 +30,7 @@ Local LLM과 여러 분석 에이전트를 활용해 국내주식을 분석하�
 - `data/universe_kr_sample.csv`: 코스피200/코스닥150 후보군 샘플
 - `docs/requirements.md`: 확정 요구사항과 운영 안전장치
 
-## Quick Run
+## 빠른 실행
 
 수동 승인 대기 모드:
 
@@ -57,9 +57,70 @@ Harness Delegate/파이프라인에서 실행:
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run_harness_cycle.ps1 -BriefingPeriod all -UseLocalLlm
 ```
 
+## 24시간 상주 실행
+
+백그라운드 에이전트 시작:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_24h_agent.ps1
+```
+
+## 다른 PC에서 전체 프로그램 실행
+
+실행할 PC에서 저장소를 내려받습니다.
+
+```powershell
+git clone https://github.com/bottlehoney99/harness-trading-agent.git
+cd harness-trading-agent
+```
+
+대상 PC에 Python 3.10 이상과 Ollama를 설치한 뒤 준비 스크립트를 실행합니다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts/setup_target_pc.ps1 `
+  -Model llama3.1:8b `
+  -InstallStartupTask
+```
+
+즉시 한 번 분석한 뒤 24시간 상주:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts/start_24h_agent.ps1 `
+  -Model llama3.1:8b `
+  -RunNow
+```
+
+Ollama 없이 규칙 기반으로 먼저 실행:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_24h_agent.ps1 -WithoutLocalLlm -RunNow
+```
+
+상태 확인:
+
+```powershell
+powershell -File scripts/status_24h_agent.ps1
+```
+
+안전하게 중지:
+
+```powershell
+powershell -File scripts/stop_24h_agent.ps1
+```
+
+Windows 로그인 시 자동 시작 등록:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install_24h_startup_task.ps1
+```
+
+상주 프로세스는 계속 실행되지만 주문은 자동 승인하지 않습니다. 평일 `09:20`, `11:20`, `14:50`에 분석하고, 장 마감 후 일일·주간·월간 브리핑을 생성합니다.
+
 기본 Ollama API 주소는 `http://localhost:11434/api/chat`입니다.
 
-## External API Setup
+## 외부 API 설정
 
 한국투자증권:
 
@@ -94,13 +155,13 @@ $env:KIS_ENV="real"
 $env:KIS_ENABLE_REAL_ORDERS="YES_I_UNDERSTAND"
 ```
 
-## Tests
+## 테스트
 
 ```powershell
 python -m unittest discover -s tests
 ```
 
-## References
+## 참고 자료
 
 - 한국투자증권 Open API 샘플: https://github.com/koreainvestment/open-trading-api
 - 네이버 뉴스 검색 API: https://developers.naver.com/docs/serviceapi/search/news/news.md

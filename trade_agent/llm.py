@@ -70,12 +70,12 @@ class MockLlmClient:
         position_quantity: int,
     ) -> Decision:
         if len(recent_closes) < 5:
-            return Decision("HOLD", 0, 0.7, "not enough history")
+            return Decision("HOLD", 0, 0.7, "분석할 가격 이력이 부족합니다")
 
         window = recent_closes[-5:]
         average = sum(window) / len(window)
         if bar.close > average * 1.005:
-            return Decision("BUY", 1, 0.62, "short trend is positive")
+            return Decision("BUY", 1, 0.62, "단기 가격 추세가 상승 중입니다")
         if position_quantity > 0 and bar.close < average * 0.995:
-            return Decision("SELL", 1, 0.62, "short trend weakened")
-        return Decision("HOLD", 0, 0.65, "no clear edge")
+            return Decision("SELL", 1, 0.62, "단기 가격 추세가 약해졌습니다")
+        return Decision("HOLD", 0, 0.65, "명확한 매매 우위가 없습니다")

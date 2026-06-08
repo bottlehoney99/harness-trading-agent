@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$WebhookUrl,
     [ValidateSet("daily", "weekly", "monthly", "all")]
@@ -9,12 +9,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+$OutputEncoding = [Console]::OutputEncoding
 
 if (-not $WebhookUrl) {
     $WebhookUrl = $env:HARNESS_CUSTOM_TRIGGER_URL
 }
 if (-not $WebhookUrl) {
-    throw "WebhookUrl or HARNESS_CUSTOM_TRIGGER_URL is required"
+    throw "WebhookUrl 매개변수 또는 HARNESS_CUSTOM_TRIGGER_URL 환경변수가 필요합니다"
 }
 
 $payload = @{
@@ -28,4 +30,3 @@ $payload = @{
 
 $body = $payload | ConvertTo-Json -Depth 10
 Invoke-RestMethod -Method Post -Uri $WebhookUrl -ContentType "application/json" -Body $body
-

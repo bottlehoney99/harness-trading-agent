@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$RepoRoot,
     [string]$Python,
@@ -23,6 +23,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+$OutputEncoding = [Console]::OutputEncoding
 
 if (-not $RepoRoot) {
     $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -80,11 +82,11 @@ try {
         $argsList += "--approve-paper-orders"
     }
 
-    Write-Host "Running trading agent from $RepoRoot"
-    Write-Host "Output JSON: $outputJson"
+    Write-Host "트레이딩 에이전트 실행 경로: $RepoRoot"
+    Write-Host "JSON 결과 파일: $outputJson"
     & $Python @argsList
     if ($LASTEXITCODE -ne 0) {
-        throw "Trading agent failed with exit code $LASTEXITCODE"
+        throw "트레이딩 에이전트 실행 실패. 종료 코드: $LASTEXITCODE"
     }
 
     Write-Host "HARNESS_OUTPUT_JSON=$outputJson"

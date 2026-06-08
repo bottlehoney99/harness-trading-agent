@@ -42,10 +42,10 @@ class TradeResultBriefingAgent:
             "sells": float(len(sells)),
         }
         fallback_summary = (
-            f"fills={len(fills)}, buys={len(buys)}, sells={len(sells)}, "
-            f"cash={snapshot.cash:,.0f}, equity={snapshot.equity:,.0f}"
+            f"체결={len(fills)}건, 매수={len(buys)}건, 매도={len(sells)}건, "
+            f"현금={snapshot.cash:,.0f}원, 평가금액={snapshot.equity:,.0f}원"
         )
-        fallback_plan = "Keep manual approval on, review rejected orders, and keep exposure below the 1,000,000 KRW cap."
+        fallback_plan = "수동 승인을 유지하고 차단된 주문을 검토하며 총 투자금은 100만원 이하로 유지합니다."
 
         if not self.llm_client:
             return TradingBriefing(
@@ -57,14 +57,14 @@ class TradeResultBriefingAgent:
             )
 
         prompt = (
-            "Create a concise Korean trading briefing. "
-            "Return strict JSON only with keys summary and plan. "
-            f"Period={period}; metrics={metrics}; recent_cycles={len(cycle_reports)}"
+            "간결한 한국어 트레이딩 브리핑을 작성하세요. "
+            "summary와 plan 키가 있는 엄격한 JSON만 반환하세요. "
+            f"기간={period}; 지표={metrics}; 최근 실행 횟수={len(cycle_reports)}"
         )
         try:
             content = self.llm_client.chat_text(
                 prompt=prompt,
-                system_prompt="You write concise risk-aware Korean trading briefings.",
+                system_prompt="당신은 위험 관리 중심의 간결한 한국어 트레이딩 브리핑을 작성합니다.",
                 temperature=0.2,
             )
             payload = json.loads(content)

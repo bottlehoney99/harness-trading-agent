@@ -39,16 +39,16 @@ class RiskManager:
         portfolio_notional: float = 0.0,
     ) -> RiskResult:
         if self.config.allowed_symbols and symbol not in self.config.allowed_symbols:
-            return RiskResult(False, None, 0, f"{symbol} is not allowed")
+            return RiskResult(False, None, 0, f"{symbol}은 허용된 종목이 아닙니다")
 
         if decision.action == "HOLD":
-            return RiskResult(True, None, 0, "hold")
+            return RiskResult(True, None, 0, "보류")
 
         if decision.confidence < self.config.min_confidence:
-            return RiskResult(False, None, 0, "confidence below threshold")
+            return RiskResult(False, None, 0, "신뢰도가 기준보다 낮습니다")
 
         if decision.quantity <= 0:
-            return RiskResult(False, None, 0, "quantity must be positive")
+            return RiskResult(False, None, 0, "주문 수량은 1주 이상이어야 합니다")
 
         quantity = min(decision.quantity, self.config.max_quantity_per_order)
         notional = quantity * price
@@ -57,37 +57,37 @@ class RiskManager:
             notional = quantity * price
 
         if quantity <= 0:
-            return RiskResult(False, None, 0, "order is below minimum affordable size")
+            return RiskResult(False, None, 0, "1주 가격이 1회 주문 한도를 초과합니다")
 
         if decision.action == "BUY":
             if notional > cash:
                 quantity = int(cash // price)
                 notional = quantity * price
             if quantity <= 0:
-                return RiskResult(False, None, 0, "insufficient cash")
+                return RiskResult(False, None, 0, "주문 가능한 현금이 부족합니다")
 
             if self.config.max_total_notional is not None:
                 total_remaining = self.config.max_total_notional - portfolio_notional
                 if total_remaining <= 0:
-                    return RiskResult(False, None, 0, "total exposure limit reached")
+                    return RiskResult(False, None, 0, "총 투자 한도에 도달했습니다")
                 if notional > total_remaining:
                     quantity = int(total_remaining // price)
                     notional = quantity * price
                 if quantity <= 0:
-                    return RiskResult(False, None, 0, "total exposure limit reached")
+                    return RiskResult(False, None, 0, "총 투자 한도에 도달했습니다")
 
             next_position_notional = (current_quantity + quantity) * price
             if next_position_notional > self.config.max_position_notional:
                 allowed_quantity = int(self.config.max_position_notional // price) - current_quantity
                 quantity = max(allowed_quantity, 0)
             if quantity <= 0:
-                return RiskResult(False, None, 0, "position limit reached")
+                return RiskResult(False, None, 0, "종목별 투자 한도에 도달했습니다")
 
-            return RiskResult(True, "BUY", quantity, "approved")
+            return RiskResult(True, "BUY", quantity, "리스크 검사 승인")
 
         if not self.config.allow_short and quantity > current_quantity:
             quantity = current_quantity
         if quantity <= 0:
-            return RiskResult(False, None, 0, "nothing to sell")
+            return RiskResult(False, None, 0, "매도할 보유 수량이 없습니다")
 
-        return RiskResult(True, "SELL", quantity, "approved")
+        return RiskResult(True, "SELL", quantity, "리스크 검사 승인")

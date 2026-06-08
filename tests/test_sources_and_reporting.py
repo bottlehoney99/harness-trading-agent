@@ -79,9 +79,8 @@ class ReportingTest(unittest.TestCase):
             latest_prices={},
         )
         self.assertEqual(briefing.period, "monthly")
-        self.assertIn("fills=0", briefing.summary)
+        self.assertIn("체결=0건", briefing.summary)
 
 
 if __name__ == "__main__":
     unittest.main()
-

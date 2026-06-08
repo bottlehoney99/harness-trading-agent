@@ -1,5 +1,5 @@
 pipeline:
-  name: Domestic Stock Trading Agent
+  name: 국내주식 트레이딩 에이전트
   identifier: domestic_stock_trading_agent
   orgIdentifier: default
   projectIdentifier: trading_agent
@@ -8,7 +8,7 @@ pipeline:
     mode: paper-trading
   stages:
     - stage:
-        name: Analyze Trading Cycle
+        name: 트레이딩 분석 실행
         identifier: analyze_trading_cycle
         type: Custom
         spec:
@@ -16,7 +16,7 @@ pipeline:
             steps:
               - step:
                   type: ShellScript
-                  name: Run Analysis
+                  name: 분석 에이전트 실행
                   identifier: run_analysis
                   spec:
                     shell: PowerShell
@@ -27,7 +27,7 @@ pipeline:
                           powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run_harness_cycle.ps1 -BriefingPeriod all -UseLocalLlm
                   timeout: 30m
     - stage:
-        name: Manual Approval
+        name: 수동 승인
         identifier: manual_approval
         type: Approval
         spec:
@@ -35,11 +35,11 @@ pipeline:
             steps:
               - step:
                   type: HarnessApproval
-                  name: Approve Paper Order
+                  name: 모의 주문 승인
                   identifier: approve_paper_order
                   timeout: 2h
                   spec:
-                    approvalMessage: Review strategy_reports, execution_reports, risk_limits, and briefings before approval.
+                    approvalMessage: 전략 판단, 주문 실행 결과, 리스크 한도, 브리핑을 확인한 뒤 승인하세요.
                     includePipelineExecutionHistory: true
                     approvers:
                       userGroups: []
@@ -47,7 +47,7 @@ pipeline:
                       disallowPipelineExecutor: false
                     approverInputs: []
     - stage:
-        name: Approved Paper Execution
+        name: 승인된 모의 주문 실행
         identifier: approved_paper_execution
         type: Custom
         spec:
@@ -55,7 +55,7 @@ pipeline:
             steps:
               - step:
                   type: ShellScript
-                  name: Execute Approved Paper Orders
+                  name: 승인된 모의 주문 처리
                   identifier: execute_approved_paper_orders
                   spec:
                     shell: PowerShell
