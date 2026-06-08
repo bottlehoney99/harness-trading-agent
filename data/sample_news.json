@@ -1,0 +1,60 @@
+[
+  {
+    "symbol": "005930",
+    "items": [
+      {
+        "source": "sample",
+        "title": "삼성전자, 반도체 수요 회복 기대에 실적 개선 전망",
+        "url": "https://example.com/news/samsung-semiconductor",
+        "published_at": "2026-05-29T08:20:00",
+        "summary": "메모리 가격 상승과 서버 수요 증가가 호실적 기대를 키우고 있다."
+      },
+      {
+        "source": "sample",
+        "title": "환율 변동성은 대형 수출주 부담 요인",
+        "url": "https://example.com/news/fx-risk",
+        "published_at": "2026-05-28T15:10:00",
+        "summary": "단기 변동성이 확대되며 일부 투자자는 보수적 접근을 권고했다."
+      }
+    ]
+  },
+  {
+    "symbol": "000660",
+    "items": [
+      {
+        "source": "sample",
+        "title": "SK하이닉스, AI 서버용 메모리 계약 증가",
+        "url": "https://example.com/news/hynix-ai-memory",
+        "published_at": "2026-05-29T09:30:00",
+        "summary": "고대역폭 메모리 수요 증가와 신규 수주가 성장 기대를 높였다."
+      },
+      {
+        "source": "sample",
+        "title": "반도체 업종, 수급 개선으로 상승세",
+        "url": "https://example.com/news/chip-sector",
+        "published_at": "2026-05-28T10:00:00",
+        "summary": "기관 매수와 실적 전망 상향이 업종 전반에 긍정적으로 작용했다."
+      }
+    ]
+  },
+  {
+    "symbol": "035420",
+    "items": [
+      {
+        "source": "sample",
+        "title": "NAVER, 광고 성장 둔화 우려",
+        "url": "https://example.com/news/naver-ad",
+        "published_at": "2026-05-29T11:40:00",
+        "summary": "광고 매출 증가율 감소와 경쟁 심화가 부담으로 언급됐다."
+      },
+      {
+        "source": "sample",
+        "title": "커머스 신사업은 중장기 성장 동력",
+        "url": "https://example.com/news/naver-commerce",
+        "published_at": "2026-05-28T14:00:00",
+        "summary": "신규 서비스 확대가 장기 성장 가능성을 보완한다."
+      }
+    ]
+  }
+]
+

@@ -1,0 +1,67 @@
+pipeline:
+  name: Domestic Stock Trading Agent
+  identifier: domestic_stock_trading_agent
+  orgIdentifier: default
+  projectIdentifier: trading_agent
+  tags:
+    domain: domestic-stock
+    mode: paper-trading
+  stages:
+    - stage:
+        name: Analyze Trading Cycle
+        identifier: analyze_trading_cycle
+        type: Custom
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: ShellScript
+                  name: Run Analysis
+                  identifier: run_analysis
+                  spec:
+                    shell: PowerShell
+                    source:
+                      type: Inline
+                      spec:
+                        script: |-
+                          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run_harness_cycle.ps1 -BriefingPeriod all -UseLocalLlm
+                  timeout: 30m
+    - stage:
+        name: Manual Approval
+        identifier: manual_approval
+        type: Approval
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: HarnessApproval
+                  name: Approve Paper Order
+                  identifier: approve_paper_order
+                  timeout: 2h
+                  spec:
+                    approvalMessage: Review strategy_reports, execution_reports, risk_limits, and briefings before approval.
+                    includePipelineExecutionHistory: true
+                    approvers:
+                      userGroups: []
+                      minimumCount: 1
+                      disallowPipelineExecutor: false
+                    approverInputs: []
+    - stage:
+        name: Approved Paper Execution
+        identifier: approved_paper_execution
+        type: Custom
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: ShellScript
+                  name: Execute Approved Paper Orders
+                  identifier: execute_approved_paper_orders
+                  spec:
+                    shell: PowerShell
+                    source:
+                      type: Inline
+                      spec:
+                        script: |-
+                          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run_harness_cycle.ps1 -BriefingPeriod all -UseLocalLlm -ApprovePaperOrders
+                  timeout: 30m
